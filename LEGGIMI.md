@@ -22,7 +22,7 @@ Non serve Python né un server con dati. Ogni persona che apre l'app parte vuota
 Apri PowerShell nella cartella del progetto ed esegui:
 
 ```powershell
-.\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory app_installabile
+.\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory recallo
 ```
 
 Poi apri http://127.0.0.1:8000 in Chrome o Edge. Per installarla usa l'icona di installazione nella barra degli indirizzi. In alternativa vai su «Backup» › «Installa Recallo».
@@ -36,6 +36,8 @@ Pagina **Backup**:
 Funzionano anche i backup fatti quando l'app si chiamava Ripasso.
 
 ## Metterla sul telefono
+
+È già pubblicata su **https://magnasavun.github.io/recallo/**: aprila dal telefono e installala.
 
 Per installarla su Android o iPhone l'app deve stare su un indirizzo `https`. Basta pubblicare **questa cartella** così com'è. Online va solo il codice dell'app, mai i dati degli utenti.
 
