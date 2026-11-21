@@ -1,0 +1,19 @@
+{
+  "name": "Recallo — flashcard a intervalli",
+  "short_name": "Recallo",
+  "description": "Flashcard con ripasso a intervalli, in italiano e inglese. Le domande le crea un'AI dai tuoi PDF; i dati restano solo sul tuo dispositivo.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f4f8",
+  "theme_color": "#6b3fd4",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icone/icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
