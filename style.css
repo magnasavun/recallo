@@ -24,6 +24,7 @@
     --danger: #b3261e;
     --danger-tint: #fbe9e7;
     --ok: #1e7b45;
+    --ok-tint: #e3f4ea;
 
     --nav: rgba(255, 255, 255, 0.72);
     --shadow: 0 1px 2px rgba(29, 29, 31, 0.04), 0 8px 24px rgba(63, 29, 143, 0.06);
@@ -40,7 +41,7 @@
         --ink: #f5f5f7; --ink-2: #a1a1a6; --line: #34323c;
         --accent: #b194ff; --accent-hover: #c7b2ff; --accent-deep: #d6c7ff; --accent-soft: #8e6cf0;
         --tint: #251d3d; --tint-2: #31265a; --on-accent: #1b0f3a;
-        --danger: #ff8a80; --danger-tint: #3a1d1b; --ok: #4cd787;
+        --danger: #ff8a80; --danger-tint: #3a1d1b; --ok: #4cd787; --ok-tint: #173323;
         --nav: rgba(19, 19, 21, 0.72);
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
         color-scheme: dark;
@@ -52,7 +53,7 @@
     --ink: #f5f5f7; --ink-2: #a1a1a6; --line: #34323c;
     --accent: #b194ff; --accent-hover: #c7b2ff; --accent-deep: #d6c7ff; --accent-soft: #8e6cf0;
     --tint: #251d3d; --tint-2: #31265a; --on-accent: #1b0f3a;
-    --danger: #ff8a80; --danger-tint: #3a1d1b; --ok: #4cd787;
+    --danger: #ff8a80; --danger-tint: #3a1d1b; --ok: #4cd787; --ok-tint: #173323;
     --nav: rgba(19, 19, 21, 0.72);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
@@ -109,6 +110,7 @@ code {
     background: var(--tint);
     color: var(--accent-deep);
     font-size: 0.88em;
+    overflow-wrap: anywhere; /* formati lunghi (es. quiz) vanno a capo sul telefono */
 }
 
 /* --- Barra di navigazione ------------------------------------------------- */
@@ -446,6 +448,11 @@ details > summary { cursor: pointer; color: var(--accent); font-size: 15px; }
 .scheda-set .pulsante { align-self: flex-start; margin-top: auto; }
 .scheda-set .spazio { flex: 1; }
 
+/* Pulsanti Studia e Quiz affiancati (anche nel risultato del quiz) */
+.azioni-scheda { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+.azioni-scheda .pulsante, .azioni-scheda button { margin-top: 0; }
+.risultato .azioni-scheda { margin-top: 16px; }
+
 @media (max-width: 860px) {
     .bento { grid-template-columns: repeat(2, 1fr); }
     .scheda-set,
@@ -541,6 +548,67 @@ details > summary { cursor: pointer; color: var(--accent); font-size: 15px; }
 }
 
 .scorciatoie { margin-top: 14px; text-align: center; }
+
+/* --- Quiz a scelta multipla ------------------------------------------------- */
+.quiz h2 { font-size: clamp(1.3rem, 2.8vw, 1.8rem); line-height: 1.25; overflow-wrap: anywhere; }
+
+.opzioni-quiz { display: grid; gap: 10px; margin-top: 18px; }
+
+.opzione-quiz {
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    margin-top: 0;
+    padding: 14px 18px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-m);
+    color: var(--ink);
+    background: var(--card);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.opzione-quiz:hover { color: var(--ink); background: var(--tint); border-color: var(--accent-soft); }
+.opzione-quiz:active { transform: scale(0.99); }
+.opzione-quiz:disabled { opacity: 1; cursor: default; }
+.opzione-quiz:disabled:not(.giusta):not(.errata) { opacity: 0.6; background: var(--card); border-color: var(--line); }
+
+.opzione-quiz .lettera {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-deep);
+    background: var(--tint);
+}
+
+.opzione-quiz.giusta { border-color: var(--ok); background: var(--ok-tint); }
+.opzione-quiz.giusta .lettera { color: var(--card); background: var(--ok); }
+.opzione-quiz.errata { border-color: var(--danger); background: var(--danger-tint); }
+.opzione-quiz.errata .lettera { color: var(--card); background: var(--danger); }
+
+.esito-quiz { margin: 16px 0 4px; }
+.esito-quiz:empty { display: none; }
+.spiegazione-quiz { color: var(--ink-2); }
+
+/* Scelta Flashcard / Quiz nella pagina Importa */
+.scelta-tipo {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 14px;
+    padding: 4px;
+    border-radius: 980px;
+    background: var(--paper-alt);
+}
+
+.scelta-tipo a { padding: 7px 16px; border-radius: 980px; font-size: 15px; color: var(--ink-2); }
+.scelta-tipo a:hover { color: var(--ink); text-decoration: none; }
+.scelta-tipo a[aria-current="true"] { font-weight: 600; color: var(--ink); background: var(--card); box-shadow: var(--shadow); }
 
 /* --- Archivio: set compressi ------------------------------------------------- */
 .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 20px; }

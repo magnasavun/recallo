@@ -3,7 +3,7 @@
    Quando cambi un file dell'app, aumenta il numero di VERSIONE. */
 'use strict';
 
-var VERSIONE = 'recallo-v3';
+var VERSIONE = 'recallo-v4';
 var FILE_APP = [
     './',
     './index.html',

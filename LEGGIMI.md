@@ -12,7 +12,8 @@ Non serve Python né un server con dati. Ogni persona che apre l'app parte vuota
 - **Statistiche:**
   - in home, una riga con i giorni di fila e la percentuale di risposte giuste;
   - nella pagina Statistiche, il grafico degli ultimi 30 giorni e le carte per scatola.
-- **Importa:** testo pronto da dare a un'AI (Gemini, Claude, ChatGPT) insieme al PDF, poi incolli la risposta. Accetta sia `ARGOMENTO:` sia `TOPIC:`.
+- **Importa:** testo pronto da dare a un'AI (Gemini, Claude, ChatGPT) insieme al PDF, poi incolli la risposta. Accetta sia `ARGOMENTO:` sia `TOPIC:`. Puoi scegliere tra flashcard e quiz a scelta multipla.
+- **Quiz:** domande con 4 risposte e una spiegazione. È solo allenamento: non sposta le carte tra le scatole e non cambia le statistiche.
 - **Archivio:** set compressi, con «Condividi» che copia il set come testo da incollare in chat. Chi lo riceve lo incolla nella sua pagina Importa.
 - **Lingua:** pulsante IT/EN nel menu. La prima volta segue la lingua del browser.
 - **Guida:** appare al primo avvio; si riapre da «Come funziona» o da Backup.

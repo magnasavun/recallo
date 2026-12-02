@@ -37,12 +37,20 @@ var FRASI_ISTRUZIONI = [
     'read the attached document and create',
     'each flashcard on one line',
     'no numbering, no headings',
-    'do not use semicolons inside'
+    'do not use semicolons inside',
+    'ogni domanda su una riga',
+    'le 3 risposte sbagliate devono essere plausibili',
+    'each question on one line',
+    'the 3 wrong answers must be plausible'
 ];
 
 // Prima riga con l'argomento e riga di intestazione, in tutte le lingue.
 var PREFISSI_ARGOMENTO = ['argomento:', 'topic:'];
 var INTESTAZIONI = ['domanda', 'question'];
+
+// Quiz a scelta multipla: domanda;giusta;sbagliata;sbagliata;sbagliata[;spiegazione]
+var CAMPI_QUIZ = 5;
+var MAX_SBAGLIATE = 3;
 
 /* --- Testi in due lingue --------------------------------------------------- */
 
@@ -67,6 +75,19 @@ var TESTI = {
             "- Risposte brevi: al massimo due frasi.",
             "- Non usare il punto e virgola dentro domanda o risposta.",
             "- Nessuna numerazione, nessun titolo, nessun altro testo: solo la riga ARGOMENTO e le righe domanda;risposta."
+        ].join('\n'),
+        testoPerAiQuiz: [
+            "Leggi il documento allegato e crea 50 domande a risposta multipla per ripassarlo (meno se il documento è breve).",
+            "Prima di tutto dimmi qual è l'argomento delle domande: nella PRIMA riga scrivi solo",
+            "ARGOMENTO: titolo breve dell'argomento trattato (al massimo 6 parole)",
+            "Regole:",
+            "- Scrivi in italiano, usando solo informazioni presenti nel documento.",
+            "- Dalla seconda riga in poi, ogni domanda su UNA riga, nel formato: domanda;risposta giusta;sbagliata 1;sbagliata 2;sbagliata 3;spiegazione",
+            "- Le 3 risposte sbagliate devono essere plausibili: usa concetti dello stesso documento, non risposte assurde.",
+            "- Risposte brevi. La spiegazione è una frase che aggiunge un dettaglio utile, senza ripetere la domanda.",
+            "- Mescola i tipi di domanda: definizioni, cause ed effetti, confronti, «quale di questi NON è...», valori e date.",
+            "- Non usare il punto e virgola dentro i campi.",
+            "- Nessuna numerazione, nessun titolo, nessun altro testo: solo la riga ARGOMENTO e le righe delle domande."
         ].join('\n'),
         prefissoArgomento: 'ARGOMENTO: ',
 
@@ -139,6 +160,30 @@ var TESTI = {
         importate: function (n, arg) { return 'Importate ' + n + ' carte' + (arg ? " nell'argomento «" + arg + '».' : ' (argomento non indicato).'); },
         giaPresenti: function (n) { return n + ' già presenti, saltate.'; },
         righeNonLette: function (n, elenco) { return n + ' righe non lette (senza «;» tra domanda e risposta): righe ' + elenco + '.'; },
+        tipoAria: 'Tipo di domande',
+        tipoFlashcard: 'Flashcard',
+        tipoQuiz: 'Quiz a scelta multipla',
+        rispostaAiQuiz: "Risposta dell'AI (riga <code>ARGOMENTO:</code> e righe <code>domanda;giusta;sbagliata;sbagliata;sbagliata;spiegazione</code>)",
+        esRispostaQuiz: "Che cos'è un glitch?;Un impulso spurio di breve durata;Un ritardo costante del segnale;Un errore nel programma;Un guasto permanente della porta;Nasce quando i segnali arrivano alla porta in momenti diversi.",
+        conQuiz: function (n) { return n === 1 ? '1 ha il quiz a scelta multipla.' : n + ' hanno il quiz a scelta multipla.'; },
+        righeNonLetteQuiz: function (n, elenco) { return n + ' righe non lette (servono domanda, risposta giusta e 3 sbagliate, separate da «;»): righe ' + elenco + '.'; },
+
+        quiz: 'Quiz',
+        quizDomandaN: function (i, n) { return 'Domanda ' + i + ' di ' + n; },
+        quizGiusta: 'Giusto!',
+        quizSbagliata: function (r) { return 'Sbagliato. La risposta giusta è: ' + r; },
+        quizAvanti: 'Avanti',
+        quizRisultato: 'Vedi il risultato',
+        quizFinito: 'Quiz finito.',
+        quizPunteggio: function (g, n) { return 'Hai risposto giusto a <strong>' + g + '</strong> ' + (g === 1 ? 'domanda' : 'domande') + ' su ' + n + '.'; },
+        quizRifai: 'Rifai il quiz',
+        quizRipetiSbagliate: function (n) { return 'Ripeti le sbagliate (' + n + ')'; },
+        quizNota: 'Il quiz è solo allenamento: non sposta le carte tra le scatole e non cambia le statistiche.',
+        quizScorciatoie: 'Scorciatoie: da <kbd>1</kbd> a <kbd>4</kbd> scegli una risposta, <kbd>Invio</kbd> passa alla domanda dopo.',
+        quizVuoto: 'Questo set non ha domande a scelta multipla. Puoi crearle scegliendo «Quiz a scelta multipla» nella pagina Importa.',
+        quizImporta: 'Importa un quiz ›',
+        sbagliateQuiz: 'Risposte sbagliate del quiz:',
+        spiegazione: 'Spiegazione:',
 
         archivioEyebrow: 'Le tue carte',
         archivioTitolo: 'Archivio',
@@ -267,6 +312,19 @@ var TESTI = {
             "- Do not use semicolons inside the question or the answer.",
             "- No numbering, no headings, no other text: only the TOPIC line and the question;answer lines."
         ].join('\n'),
+        testoPerAiQuiz: [
+            "Read the attached document and create 50 multiple-choice questions to review it (fewer if the document is short).",
+            "First of all tell me the topic of the questions: on the FIRST line write only",
+            "TOPIC: short title of the topic covered (at most 6 words)",
+            "Rules:",
+            "- Write in the same language as the document, using only information found in it.",
+            "- From the second line on, each question on ONE line, in the format: question;correct answer;wrong 1;wrong 2;wrong 3;explanation",
+            "- The 3 wrong answers must be plausible: use concepts from the same document, not absurd answers.",
+            "- Short answers. The explanation is one sentence that adds a useful detail, without repeating the question.",
+            "- Mix question types: definitions, causes and effects, comparisons, “which of these is NOT...”, values and dates.",
+            "- Do not use semicolons inside the fields.",
+            "- No numbering, no headings, no other text: only the TOPIC line and the question lines."
+        ].join('\n'),
         prefissoArgomento: 'TOPIC: ',
 
         homeTitolo: "Today's<br><span class=\"tenue\">review.</span>",
@@ -338,6 +396,30 @@ var TESTI = {
         importate: function (n, arg) { return 'Imported ' + plurale(n, 'card', 'cards') + (arg ? ' into the topic “' + arg + '”.' : ' (no topic given).'); },
         giaPresenti: function (n) { return n + ' already there, skipped.'; },
         righeNonLette: function (n, elenco) { return plurale(n, 'line', 'lines') + ' not read (no “;” between question and answer): lines ' + elenco + '.'; },
+        tipoAria: 'Question type',
+        tipoFlashcard: 'Flashcards',
+        tipoQuiz: 'Multiple-choice quiz',
+        rispostaAiQuiz: "The AI's answer (<code>TOPIC:</code> line and <code>question;correct;wrong;wrong;wrong;explanation</code> lines)",
+        esRispostaQuiz: 'What is a glitch?;A short spurious pulse;A constant signal delay;A bug in the program;A permanent gate failure;It happens when signals reach the gate at different times.',
+        conQuiz: function (n) { return n === 1 ? '1 has a multiple-choice quiz.' : n + ' have a multiple-choice quiz.'; },
+        righeNonLetteQuiz: function (n, elenco) { return plurale(n, 'line', 'lines') + ' not read (they need a question, the correct answer and 3 wrong ones, separated by “;”): lines ' + elenco + '.'; },
+
+        quiz: 'Quiz',
+        quizDomandaN: function (i, n) { return 'Question ' + i + ' of ' + n; },
+        quizGiusta: 'Correct!',
+        quizSbagliata: function (r) { return 'Wrong. The correct answer is: ' + r; },
+        quizAvanti: 'Next',
+        quizRisultato: 'See the result',
+        quizFinito: 'Quiz done.',
+        quizPunteggio: function (g, n) { return 'You got <strong>' + g + '</strong> of ' + plurale(n, 'question', 'questions') + ' right.'; },
+        quizRifai: 'Take the quiz again',
+        quizRipetiSbagliate: function (n) { return 'Retry the wrong ones (' + n + ')'; },
+        quizNota: "The quiz is just practice: it doesn't move cards between boxes and doesn't change your stats.",
+        quizScorciatoie: 'Shortcuts: <kbd>1</kbd> to <kbd>4</kbd> pick an answer, <kbd>Enter</kbd> goes to the next question.',
+        quizVuoto: 'This set has no multiple-choice questions. You can create them by choosing “Multiple-choice quiz” on the Import page.',
+        quizImporta: 'Import a quiz ›',
+        sbagliateQuiz: 'Wrong answers in the quiz:',
+        spiegazione: 'Explanation:',
 
         archivioEyebrow: 'Your cards',
         archivioTitolo: 'Library',
@@ -506,6 +588,17 @@ function normalizzaDati(d) {
         c.ultimo = typeof c.ultimo === 'string' && !isNaN(Date.parse(c.ultimo)) ? c.ultimo : null;
         c.ripassi = interoPositivo(c.ripassi);
         c.errori = interoPositivo(c.errori);
+        // Campi facoltativi del quiz: solo testi, al massimo 3 risposte sbagliate.
+        var sbagliate = Array.isArray(c.sbagliate) ? c.sbagliate.filter(function (s) {
+            return typeof s === 'string' && s.trim();
+        }).map(function (s) { return s.trim(); }).slice(0, MAX_SBAGLIATE) : [];
+        if (sbagliate.length) {
+            c.sbagliate = sbagliate;
+            if (typeof c.spiegazione === 'string' && c.spiegazione.trim()) { c.spiegazione = c.spiegazione.trim(); } else { delete c.spiegazione; }
+        } else {
+            delete c.sbagliate;
+            delete c.spiegazione;
+        }
     });
     var storico = {};
     if (d.storico && typeof d.storico === 'object') {
@@ -613,6 +706,23 @@ function urlStudia(materiaId, argomento) {
     return '#/studia?m=' + materiaId + '&a=' + encodeURIComponent(argomento || '');
 }
 
+// nuovo = true fa ripartire il quiz da capo (link dalla home e dopo l'importazione).
+function urlQuiz(materiaId, argomento, nuovo) {
+    return '#/quiz?m=' + materiaId + '&a=' + encodeURIComponent(argomento || '') + (nuovo ? '&nuovo=1' : '');
+}
+
+function haQuiz(carta) { return Array.isArray(carta.sbagliate) && carta.sbagliate.length > 0; }
+
+// Copia mescolata di un elenco (algoritmo di Fisher-Yates).
+function mescola(elenco) {
+    var a = elenco.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var x = a[i]; a[i] = a[j]; a[j] = x;
+    }
+    return a;
+}
+
 function iniziaCon(testo, prefissi) {
     return prefissi.some(function (p) { return testo.indexOf(p) === 0; });
 }
@@ -688,21 +798,50 @@ function campoCsv(testo) {
     return /[;"\r\n]/.test(testo) ? '"' + testo.replace(/"/g, '""') + '"' : testo;
 }
 
-// Restituisce { coppie: [[domanda, risposta]], scartate: [numeri di riga], argomento }.
+// Restituisce { coppie: [[domanda, risposta, sbagliate?, spiegazione?]], scartate: [numeri di riga], argomento, quiz }.
 function leggiTestoImportazione(testo) {
     var righe = testo.split(/\r?\n/);
     var conTab = righe.some(function (r) { return r.indexOf('\t') >= 0; });
     var conPuntoVirgola = righe.some(function (r) { return r.indexOf(';') >= 0; });
     var separatore = conTab && !conPuntoVirgola ? '\t' : ';';
-    var risultato = { coppie: [], scartate: [], argomento: '' };
+    var risultato = { coppie: [], scartate: [], argomento: '', quiz: false };
     var primaRigaUtile = true; // l'intestazione può venire dopo la riga ARGOMENTO
+    var tutte = righeCsv(testo, separatore);
 
-    righeCsv(testo, separatore).forEach(function (campi, indice) {
+    function rigaVuota(campi) { return !campi.some(function (c) { return c.trim(); }); }
+    function rigaArgomento(campi) { return iniziaCon(normalizza(campi.join(separatore).trim()), PREFISSI_ARGOMENTO); }
+
+    // Quiz se la maggior parte delle righe con più di 2 campi ha domanda, giusta e 3 sbagliate.
+    // Le righe con 2 campi restano flashcard (es. un set condiviso con carte dei due tipi).
+    var conPiuCampi = 0, daQuiz = 0;
+    tutte.forEach(function (campi) {
+        if (rigaVuota(campi) || rigaArgomento(campi) || campi.length < 3) { return; }
+        conPiuCampi++;
+        if (campi.length >= CAMPI_QUIZ) { daQuiz++; }
+    });
+    risultato.quiz = daQuiz > 0 && daQuiz * 2 >= conPiuCampi;
+
+    tutte.forEach(function (campi, indice) {
         var numero = indice + 1;
-        if (!campi.some(function (c) { return c.trim(); })) { return; } // riga vuota
+        if (rigaVuota(campi)) { return; }
         var rigaIntera = campi.join(separatore).trim();
-        if (iniziaCon(normalizza(rigaIntera), PREFISSI_ARGOMENTO)) {
+        if (rigaArgomento(campi)) {
             if (!risultato.argomento) { risultato.argomento = pulisciArgomento(rigaIntera.split(':').slice(1).join(':')); }
+            return;
+        }
+        if (risultato.quiz && campi.length > 2) {
+            var eraPrimaQuiz = primaRigaUtile;
+            primaRigaUtile = false;
+            var pulite = campi.map(function (c) { return c.trim(); });
+            if (eraPrimaQuiz && INTESTAZIONI.indexOf(normalizza(pulite[0])) >= 0) { return; } // intestazione
+            var sbagliate = pulite.slice(2, 2 + MAX_SBAGLIATE);
+            // Un separatore in più dentro la spiegazione: rimetto insieme i pezzi.
+            var spiegazione = pulite.slice(2 + MAX_SBAGLIATE).join(separatore === ';' ? '; ' : ' ').trim();
+            if (campi.length < CAMPI_QUIZ || !pulite[0] || !pulite[1] || sbagliate.some(function (s) { return !s; })) {
+                risultato.scartate.push(numero);
+                return;
+            }
+            risultato.coppie.push([pulite[0], pulite[1], sbagliate, spiegazione]);
             return;
         }
         // Un separatore in più dentro la risposta: rimetto insieme i pezzi così come erano.
@@ -721,7 +860,11 @@ function leggiTestoImportazione(testo) {
 function testoCondivisione(argomento, carte) {
     var righe = [];
     if (argomento) { righe.push(t('prefissoArgomento') + argomento); }
-    carte.forEach(function (c) { righe.push(campoCsv(c.domanda) + ';' + campoCsv(c.risposta)); });
+    carte.forEach(function (c) {
+        var campi = [c.domanda, c.risposta];
+        if (haQuiz(c)) { campi = campi.concat(c.sbagliate, [c.spiegazione || '']); }
+        righe.push(campi.map(campoCsv).join(';'));
+    });
     return righe.join('\n');
 }
 
@@ -734,20 +877,27 @@ function sembraTestoIstruzioni(testo) {
 function importaCarte(materiaId, argomento, coppie) {
     var esistenti = {};
     dati.carte.forEach(function (c) { if (c.materiaId === materiaId) { esistenti[normalizza(c.domanda)] = true; } });
-    var nuove = 0, doppie = 0;
+    var nuove = 0, doppie = 0, conQuiz = 0;
     coppie.forEach(function (coppia) {
         var chiave = normalizza(coppia[0]);
         if (esistenti[chiave]) { doppie++; return; }
         esistenti[chiave] = true;
-        dati.carte.push({
+        var carta = {
             id: nuovoId(), materiaId: materiaId, argomento: argomento,
             domanda: coppia[0], risposta: coppia[1],
             scatola: 0, prossimo: null, ultimo: null, ripassi: 0, errori: 0,
             creata: oggi()
-        });
+        };
+        // Campi facoltativi del quiz: la carta resta anche una flashcard normale.
+        if (coppia[2] && coppia[2].length) {
+            carta.sbagliate = coppia[2].slice(0, MAX_SBAGLIATE);
+            if (coppia[3]) { carta.spiegazione = coppia[3]; }
+            conQuiz++;
+        }
+        dati.carte.push(carta);
         nuove++;
     });
-    return { nuove: nuove, doppie: doppie };
+    return { nuove: nuove, doppie: doppie, conQuiz: conQuiz };
 }
 
 /* --- Ripasso e statistiche --------------------------------------------------- */
@@ -838,7 +988,7 @@ function bloccoMessaggio() {
 }
 
 var PAGINE = {
-    home: paginaHome, studia: paginaStudia, statistiche: paginaStatistiche, importa: paginaImporta,
+    home: paginaHome, studia: paginaStudia, quiz: paginaQuiz, statistiche: paginaStatistiche, importa: paginaImporta,
     archivio: paginaArchivio, modifica: paginaModifica, materie: paginaMaterie, backup: paginaBackup
 };
 
@@ -860,7 +1010,7 @@ function disegna() {
     var rotta = rottaAttuale();
     var pagina = PAGINE[rotta.nome] || paginaHome;
     document.querySelectorAll('.nav-link a').forEach(function (a) {
-        var attiva = a.dataset.rotta === rotta.nome || (a.dataset.rotta === 'home' && rotta.nome === 'studia');
+        var attiva = a.dataset.rotta === rotta.nome || (a.dataset.rotta === 'home' && (rotta.nome === 'studia' || rotta.nome === 'quiz'));
         if (attiva) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
     });
     nascondiSuggerimento();
@@ -920,6 +1070,8 @@ function paginaHome() {
             var daFare = set.carte.filter(daRipassare).length;
             var nuove = set.carte.filter(function (c) { return !c.ultimo; }).length;
             var percento = tot ? Math.round((tot - daFare) / tot * 100) : 0;
+            var azioni = (daFare ? '<a class="pulsante" href="' + urlStudia(m.id, set.argomento) + '">' + esc(t('studia')) + '</a>' : '')
+                + (set.carte.some(haQuiz) ? '<a class="pulsante pulsante-tenue" href="' + urlQuiz(m.id, set.argomento, true) + '">' + esc(t('quiz')) + '</a>' : '');
             html += '<article class="scheda-set' + (daFare ? '' : ' a-posto') + '" style="--i:' + (indice++) + '">'
                 + '<span class="tag">' + esc(t('nCarte', tot)) + (nuove ? ' · ' + esc(t('nNuove', nuove)) : '') + '</span>'
                 + '<h3>' + esc(set.argomento || t('senzaArgomento')) + '</h3>'
@@ -927,7 +1079,7 @@ function paginaHome() {
                 + '<small>' + esc(daFare ? t('daRipassareOggi') : t('nienteOggi')) + '</small>'
                 + '<div class="barra" title="' + esc(t('percAPosto', percento)) + '"><i style="width:' + percento + '%"></i></div>'
                 + '<small>' + esc(t('percAPosto', percento)) + '</small><div class="spazio"></div>'
-                + (daFare ? '<a class="pulsante" href="' + urlStudia(m.id, set.argomento) + '">' + esc(t('studia')) + '</a>' : '')
+                + (azioni ? '<div class="azioni-scheda">' + azioni + '</div>' : '')
                 + '</article>';
         });
         html += '</div></section>';
@@ -1011,11 +1163,154 @@ function paginaStudia(p) {
 
 var tastiStudio = null;
 document.addEventListener('keydown', function (e) {
-    if (rottaAttuale().nome !== 'studia' || !tastiStudio || guidaAperta()) { return; }
+    var rotta = rottaAttuale().nome;
+    if ((rotta !== 'studia' && rotta !== 'quiz') || !tastiStudio || guidaAperta()) { return; }
     var tag = e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.repeat) { return; }
     tastiStudio(e);
 });
+
+/* --- Pagina: quiz a scelta multipla ----------------------------------------- */
+// Solo allenamento: non tocca scatole, date di ripasso e statistiche.
+
+var quizStato = null; // quiz in corso: ordine delle domande, punteggio, risposta data
+
+function nuovoQuiz(chiave, carte) {
+    return {
+        chiave: chiave,
+        ordine: mescola(carte.map(function (c) { return c.id; })),
+        indice: 0, giuste: 0, errori: [],
+        scelta: null,        // opzione scelta per la domanda attuale (0 = quella giusta)
+        permutazione: null   // ordine in cui sono mostrate le opzioni della domanda attuale
+    };
+}
+
+function paginaQuiz(p) {
+    tastiStudio = null;
+    var materia = materiaPerId(parseInt(p.get('m'), 10));
+    if (!materia) { vai('#/'); return; }
+    var argomento = pulisciArgomento(p.get('a') || '');
+    var chiave = materia.id + '|' + argomento;
+    var indirizzo = urlQuiz(materia.id, argomento);
+    var carte = carteDelSet(materia.id, argomento).filter(haQuiz);
+    if (p.get('nuovo') || !quizStato || quizStato.chiave !== chiave) {
+        quizStato = nuovoQuiz(chiave, carte);
+        // Tolgo "nuovo" dall'indirizzo: tornando da «Correggi» il quiz continua.
+        if (p.get('nuovo')) { history.replaceState(null, '', indirizzo); }
+    }
+    var stato = quizStato;
+
+    // Salto le domande eliminate o cambiate nel frattempo.
+    var carta = null;
+    while (stato.indice < stato.ordine.length) {
+        carta = cartaPerId(stato.ordine[stato.indice]);
+        if (carta && haQuiz(carta) && carta.materiaId === materia.id && carta.argomento === argomento) { break; }
+        carta = null;
+        stato.ordine.splice(stato.indice, 1);
+        stato.scelta = null;
+        stato.permutazione = null;
+    }
+    var totale = stato.ordine.length;
+
+    var html = '<p class="eyebrow">' + esc(materia.nome) + ' · ' + esc(t('quiz')) + '</p>'
+        + '<h1>' + esc(argomento || t('carteSenzaArgomento')) + '</h1>';
+
+    if (!totale) {
+        app.innerHTML = html + bloccoMessaggio() + '<section class="risultato"><p>' + esc(t('quizVuoto'))
+            + ' <a href="#/importa?m=' + materia.id + '&tipo=quiz">' + esc(t('quizImporta')) + '</a></p></section>';
+        return;
+    }
+
+    if (!carta) {
+        var percento = Math.round(stato.giuste / totale * 100);
+        html += bloccoMessaggio() + '<section class="risultato"><h2>' + esc(t('quizFinito')) + '</h2>'
+            + '<div class="numero-grande">' + percento + '%</div>'
+            + '<p>' + t('quizPunteggio', stato.giuste, totale) + '</p>'
+            + '<div class="azioni-scheda">'
+            + (stato.errori.length ? '<button type="button" id="ripeti-sbagliate">' + esc(t('quizRipetiSbagliate', stato.errori.length)) + '</button>' : '')
+            + '<button type="button" id="rifai" class="pulsante-tenue">' + esc(t('quizRifai')) + '</button>'
+            + '<a class="pulsante pulsante-tenue" href="#/">' + esc(t('tornaAiSet')) + '</a></div></section>'
+            + '<p class="scorciatoie"><small>' + esc(t('quizNota')) + '</small></p>';
+        app.innerHTML = html;
+        var errori = stato.errori;
+        var ripeti = document.getElementById('ripeti-sbagliate');
+        if (ripeti) {
+            ripeti.addEventListener('click', function () {
+                quizStato = nuovoQuiz(chiave, carte.filter(function (c) { return errori.indexOf(c.id) >= 0; }));
+                disegna();
+            });
+        }
+        document.getElementById('rifai').addEventListener('click', function () {
+            quizStato = nuovoQuiz(chiave, carte);
+            disegna();
+        });
+        return;
+    }
+
+    // L'opzione 0 è sempre quella giusta; la permutazione decide dove appare.
+    var opzioni = [carta.risposta].concat(carta.sbagliate);
+    if (!stato.permutazione || stato.permutazione.length !== opzioni.length) {
+        stato.permutazione = mescola(opzioni.map(function (o, i) { return i; }));
+        stato.scelta = null;
+    }
+    html += '<p class="sottotitolo">' + esc(t('quizDomandaN', stato.indice + 1, totale)) + '</p>'
+        + '<div class="barra"><i style="width:' + (stato.indice / totale * 100) + '%"></i></div>'
+        + bloccoMessaggio()
+        + '<section class="risultato quiz"><h2>' + esc(carta.domanda) + '</h2><div class="opzioni-quiz">';
+    stato.permutazione.forEach(function (n, i) {
+        html += '<button type="button" class="opzione-quiz" data-n="' + n + '">'
+            + '<span class="lettera" aria-hidden="true">' + (i + 1) + '</span><span>' + esc(opzioni[n]) + '</span></button>';
+    });
+    html += '</div><p class="esito-quiz" id="esito" aria-live="polite"></p>'
+        + '<p class="spiegazione-quiz" id="spiegazione" hidden></p>'
+        + '<button type="button" id="avanti" hidden>' + esc(stato.indice + 1 < totale ? t('quizAvanti') : t('quizRisultato')) + '</button>'
+        + '<p><small><a href="#/modifica?id=' + carta.id + '&torna=' + encodeURIComponent(indirizzo) + '">' + esc(t('correggiCarta')) + '</a></small></p>'
+        + '</section><p class="scorciatoie"><small>' + t('quizScorciatoie') + '<br>' + esc(t('quizNota')) + '</small></p>';
+    app.innerHTML = html;
+
+    var pulsanti = app.querySelectorAll('.opzione-quiz');
+    function mostraEsito(scelta, conFocus) {
+        pulsanti.forEach(function (b) {
+            var n = parseInt(b.dataset.n, 10);
+            b.disabled = true;
+            if (n === 0) { b.classList.add('giusta'); } else if (n === scelta) { b.classList.add('errata'); }
+        });
+        var esito = document.getElementById('esito');
+        esito.textContent = scelta === 0 ? t('quizGiusta') : t('quizSbagliata', carta.risposta);
+        esito.classList.add(scelta === 0 ? 'corretta' : 'sbagliata');
+        if (carta.spiegazione) {
+            var spiegazione = document.getElementById('spiegazione');
+            spiegazione.textContent = carta.spiegazione;
+            spiegazione.hidden = false;
+        }
+        var avanti = document.getElementById('avanti');
+        avanti.hidden = false;
+        if (conFocus) { avanti.focus({ preventScroll: true }); }
+    }
+    function scegli(scelta) {
+        if (stato.scelta !== null) { return; }
+        stato.scelta = scelta;
+        if (scelta === 0) { stato.giuste++; } else { stato.errori.push(carta.id); }
+        mostraEsito(scelta, true);
+    }
+    pulsanti.forEach(function (b) {
+        b.addEventListener('click', function () { scegli(parseInt(b.dataset.n, 10)); });
+    });
+    document.getElementById('avanti').addEventListener('click', function () {
+        stato.indice++;
+        stato.scelta = null;
+        stato.permutazione = null;
+        disegna();
+    });
+    // Tornando sulla pagina dopo aver già risposto, la risposta resta visibile.
+    if (stato.scelta !== null) { mostraEsito(stato.scelta, false); }
+    tastiStudio = function (e) {
+        var numero = parseInt(e.key, 10);
+        if (stato.scelta === null && numero >= 1 && numero <= pulsanti.length) {
+            scegli(parseInt(pulsanti[numero - 1].dataset.n, 10));
+        }
+    };
+}
 
 /* --- Pagina: Statistiche ------------------------------------------------------ */
 
@@ -1107,11 +1402,18 @@ function argomentiUsati() {
 
 function paginaImporta(p) {
     var scelta = parseInt(p.get('m'), 10) || null;
-    var testoAi = t('testoPerAi');
+    var quiz = p.get('tipo') === 'quiz';
+    var testoAi = t(quiz ? 'testoPerAiQuiz' : 'testoPerAi');
+    function linkTipo(perQuiz, etichetta) {
+        var indirizzo = '#/importa?' + (scelta ? 'm=' + scelta + '&' : '') + (perQuiz ? 'tipo=quiz' : 'tipo=flashcard');
+        return '<a href="' + indirizzo + '"' + (perQuiz === quiz ? ' aria-current="true"' : '') + '>' + esc(t(etichetta)) + '</a>';
+    }
     var html = '<p class="eyebrow">' + esc(t('importaEyebrow')) + '</p><h1>' + esc(t('importaTitolo')) + '</h1>'
         + '<p class="sottotitolo">' + esc(t('importaSottotitolo')) + '</p>'
         + bloccoMessaggio()
         + '<section class="risultato"><h2><span class="passo">1</span>' + esc(t('passoAi')) + '</h2>'
+        + '<div class="scelta-tipo" role="group" aria-label="' + esc(t('tipoAria')) + '">'
+        + linkTipo(false, 'tipoFlashcard') + linkTipo(true, 'tipoQuiz') + '</div>'
         + '<p>' + esc(t('passoAiTesto')) + '</p>'
         + '<textarea id="prompt" rows="11" readonly>' + esc(testoAi) + '</textarea>'
         + '<div class="ai-link">'
@@ -1132,8 +1434,8 @@ function paginaImporta(p) {
             + '<input type="text" id="argomento" class="opzione" maxlength="100" list="argomenti-usati" placeholder="' + esc(t('esArgomento')) + '">'
             + '<datalist id="argomenti-usati">' + argomentiUsati().map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>'
             + '<br><small>' + esc(t('notaArgomento')) + '</small></p>'
-            + '<p><label for="testo">' + t('rispostaAi') + '</label></p>'
-            + '<textarea id="testo" rows="10" placeholder="' + esc(t('esRisposta')) + '"></textarea>'
+            + '<p><label for="testo">' + t(quiz ? 'rispostaAiQuiz' : 'rispostaAi') + '</label></p>'
+            + '<textarea id="testo" rows="10" placeholder="' + esc(t(quiz ? 'esRispostaQuiz' : 'esRisposta')) + '"></textarea>'
             + '<p><small>' + t('oppureFile') + '</small> <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"></p>'
             + '<button type="submit">' + esc(t('importa')) + '</button>'
             + '<p><small>' + esc(t('notaDoppioni')) + '</small></p></form>';
@@ -1186,13 +1488,15 @@ function paginaImporta(p) {
         var conti = importaCarte(materiaId, argomento, letto.coppie);
         salvaDati();
         var parti = [t('importate', conti.nuove, argomento)];
+        if (conti.conQuiz) { parti.push(t('conQuiz', conti.conQuiz)); }
         if (conti.doppie) { parti.push(t('giaPresenti', conti.doppie)); }
         if (letto.scartate.length) {
-            parti.push(t('righeNonLette', letto.scartate.length,
+            parti.push(t(letto.quiz ? 'righeNonLetteQuiz' : 'righeNonLette', letto.scartate.length,
                 letto.scartate.slice(0, 15).join(', ') + (letto.scartate.length > 15 ? '…' : '')));
         }
         mostraMessaggio(parti.join(' '));
-        if (conti.nuove) { vai(urlStudia(materiaId, argomento)); } else { disegna(); }
+        if (conti.conQuiz) { vai(urlQuiz(materiaId, argomento, true)); }
+        else if (conti.nuove) { vai(urlStudia(materiaId, argomento)); } else { disegna(); }
     }
 }
 
@@ -1251,7 +1555,10 @@ function paginaArchivio(p) {
             + '<div class="carte-set" id="carte-set-' + i + '"' + (aperto ? '' : ' inert') + '><div class="contenuto-set">';
         g.carte.forEach(function (c) {
             html += '<article class="voce-archivio"><p><strong>' + esc(c.domanda) + '</strong></p>'
-                + '<details><summary>' + esc(t('mostraRisposta')) + '</summary><p>' + esc(c.risposta) + '</p></details>'
+                + '<details><summary>' + esc(t('mostraRisposta')) + '</summary><p>' + esc(c.risposta) + '</p>'
+                + (haQuiz(c) ? '<p><small>' + esc(t('sbagliateQuiz')) + ' ' + c.sbagliate.map(esc).join(' · ') + '</small></p>' : '')
+                + (c.spiegazione ? '<p><small>' + esc(t('spiegazione')) + ' ' + esc(c.spiegazione) + '</small></p>' : '')
+                + '</details>'
                 + '<div><a href="#/modifica?id=' + c.id + '&torna=' + encodeURIComponent('#/archivio' + (filtro ? '?m=' + filtro : '')) + '">' + esc(t('modifica')) + '</a>'
                 + '<button type="button" class="pulsante-piccolo" data-azione="elimina-carta" data-id="' + c.id + '" style="margin-left:10px">' + esc(t('elimina')) + '</button></div></article>';
         });
@@ -1344,7 +1651,7 @@ function paginaArchivio(p) {
 /* --- Pagina: modifica di una carta ----------------------------------------- */
 
 function indirizzoSicuro(torna) {
-    return /^#\/(studia|archivio)(\?|$)/.test(torna || '') ? torna : '#/archivio';
+    return /^#\/(studia|quiz|archivio)(\?|$)/.test(torna || '') ? torna : '#/archivio';
 }
 
 function paginaModifica(p) {
